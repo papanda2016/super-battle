@@ -21,23 +21,23 @@ p{margin:2px 0;font-size:clamp(12px,2.6vw,17px)}
 .card:hover{border-color:var(--ac)}.card p{font-size:clamp(10px,2vw,13px)}
 input{font-size:20px;padding:8px;border-radius:10px;border:2px solid var(--ac);text-align:center;width:200px;background:var(--card);color:var(--fg)}
 #tc{display:none;justify-content:space-between;padding:6px 4px;gap:6px}
-#tc .g{display:flex;gap:6px}#tc button{width:clamp(44px,12vw,64px);height:clamp(44px,12vw,64px);border-radius:50%;border:0;background:var(--ac);color:#fff;font-weight:700;touch-action:none}
-.cool{font-family:'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(18px,4.6vw,34px);letter-spacing:.04em;background:linear-gradient(90deg,#ff5e62,#ffd93b,#4aa8e0,#ff5e62);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));padding:4px 8px}@keyframes sh{to{background-position:300% 0}}@media(max-height:500px){#w{width:min(100vw,calc((100svh - 66px)*16 / 9))}#tc{padding:3px 4px}#tc button{width:clamp(36px,9vh,48px);height:clamp(36px,9vh,48px)}.pick-list{max-height:52%}h1{font-size:clamp(22px,5vh,34px)}}
+#tc .g{display:flex;gap:6px;align-items:center}#tc button{width:clamp(48px,13vw,68px);height:clamp(48px,13vw,68px);border-radius:50%;border:0;background:var(--ac);color:#fff;font-weight:700;touch-action:none}#joy{width:clamp(104px,27vw,138px);height:clamp(104px,27vw,138px);border-radius:50%;background:rgba(74,168,224,.22);border:3px solid rgba(74,168,224,.7);position:relative;touch-action:none;flex:none}#joy:after{content:"";position:absolute;inset:34%;border:1px dashed rgba(74,168,224,.55);border-radius:50%}#joy-knob{position:absolute;width:42%;height:42%;left:29%;top:29%;border-radius:50%;background:var(--ac);box-shadow:0 2px 8px #3456;pointer-events:none}
+.cool{font-family:'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(18px,4.6vw,34px);letter-spacing:.04em;background:linear-gradient(90deg,#ff5e62,#ffd93b,#4aa8e0,#ff5e62);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));padding:4px 8px}@keyframes sh{to{background-position:300% 0}}@media(max-height:500px){#w{width:min(100vw,calc((100svh - 66px)*16 / 9))}#tc{padding:3px 4px}#tc button{width:clamp(36px,9vh,48px);height:clamp(36px,9vh,48px)}#joy{width:clamp(82px,19vh,108px);height:clamp(82px,19vh,108px)}.pick-list{max-height:52%}h1{font-size:clamp(22px,5vh,34px)}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap" rel="stylesheet"></head><body>
 <div id="w"><canvas id="cv" width="800" height="450"></canvas><div id="ui"></div>
-<div id="tc"><div class="g"><button data-k="l"><svg width="24" height="24"><path d="M18 3L6 12l12 9z" fill="#fff"/></svg></button><button data-k="r"><svg width="24" height="24"><path d="M6 3l12 9L6 21z" fill="#fff"/></svg></button><button data-k="u"><svg width="24" height="24"><path d="M3 18l9-12 9 12z" fill="#fff"/></svg></button><button data-k="d"><svg width="24" height="24"><path d="M3 6l9 12 9-12z" fill="#fff"/></svg></button></div><div class="g"><button data-k="z">Z</button><button data-k="j">JUMP</button></div></div></div>
+<div id="tc"><div id="joy" aria-label="移動スティック"><div id="joy-knob"></div></div><div class="g"><button data-k="z">Z</button><button data-k="j">JUMP</button></div></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $=s=>document.querySelector(s),cv=$('#cv'),ui=$('#ui');let g=cv.getContext('2d');
-const S={name:'',lang:0,dev:'pc',lv:1,p1:0,scene:'title',unl:0,spd:1,ball:0,stage:'grass'};
+const S={name:'',lang:0,dev:'pc',lv:1,p1:0,scene:'title',unl:0,spd:1,ball:0,stage:'grass',bestOf:3};
 try{const s=JSON.parse(localStorage.getItem('sb')||'null');if(s&&s.name)Object.assign(S,s)}catch(e){}
-const sv=()=>{try{localStorage.setItem('sb',JSON.stringify({name:S.name,lang:S.lang,dev:S.dev,unl:S.unl,spd:S.spd,ball:S.ball,stage:S.stage}))}catch(e){}};
+const sv=()=>{try{localStorage.setItem('sb',JSON.stringify({name:S.name,lang:S.lang,dev:S.dev,unl:S.unl,spd:S.spd,ball:S.ball,stage:S.stage,bestOf:S.bestOf}))}catch(e){}};
 const OK=i=>i<4||i>5||(i===4&&S.unl)||(i===5&&S.ball);const AV=()=>CH.filter((c,i)=>OK(i));
 const L=(a,b,c)=>[a,b,c][S.lang];
 const K={l:0,r:0,u:0,d:0,j:0,z:0};
 
 /* ---- オンライン用変数 ---- */
-let socket=null,onlMode=0,onlRole=0,onlNames=['',''],onlInp={l:0,r:0,u:0,d:0,j:0,z:0},selOnline=false,syncTick=0,lastK='',lastRes=0;
+let socket=null,onlMode=0,onlRole=0,onlNames=['',''],onlInp={l:0,r:0,u:0,d:0,j:0,z:0},selOnline=false,syncTick=0,lastK='',lastRes=0,seriesWins=[0,0],seriesRound=1,seriesTarget=2,seriesDone=false,seriesPlayers=[0,0];
 function initSocket(){
   if(socket||typeof io==='undefined')return;
   socket=io();
@@ -51,7 +51,7 @@ function initSocket(){
     onlNames=[data.p1.name,data.p2.name];
     onlInp={l:0,r:0,u:0,d:0,j:0,z:0};
     lastRes=0;
-    startOnlineBattle(data.p1.charIdx,data.p2.charIdx,data.p1.stage||'grass');
+    S.bestOf=data.p1.bestOf||3;seriesTarget=Math.ceil(S.bestOf/2);seriesWins=[0,0];seriesRound=1;seriesDone=false;seriesPlayers=[data.p1.charIdx,data.p2.charIdx];startOnlineBattle(data.p1.charIdx,data.p2.charIdx,data.p1.stage||'grass',true);
   });
   socket.on('remoteInput',inp=>{
     if(onlMode&&onlRole===0)onlInp=inp;
@@ -78,7 +78,7 @@ function findMatch(i){
   }
   S.scene='wait';
   show(`<h2>${L('接続中…','せつぞくちゅう…','Connecting...')}</h2>${B(L('キャンセル','キャンセル','Cancel'),'cancelOnl()','s')}`);
-  socket.emit('findMatch',{name:S.name,charIdx:i,stage:S.stage||'grass'});
+  socket.emit('findMatch',{name:S.name,charIdx:i,stage:S.stage||'grass',bestOf:S.bestOf||3});
 }
 
 const CH=[
@@ -119,8 +119,8 @@ function tut(){S.scene='tut';const T=[
 [`スマホ・タブレットでは、左右上下キーが画面のボタンになるよ。準備OK？`,`スマホ・タブレットでは、ひだりみぎうえしたキーが画面のボタンになるよ。じゅんびOK？`,`On phones/tablets, the arrow keys become on-screen buttons. Ready?`]];
 show(`<h2>${L('チュートリアル','チュートリアル','Tutorial')}</h2><p style="max-width:80%">${T[tp][S.lang]}</p>${B(tp<3?L('つぎへ','つぎへ','Next'):'OK',tp<3?'tp++;tut()':'menu()')}`)}
 function menu(){leaveOnl();S.scene='menu';$('#tc').style.display='none';show(`<h2>${S.name}</h2>${B(L('オンラインで対戦','オンラインでたいせん','Online Battle'),'onl()')}${B(L('コンピューターと対戦','コンピューターとたいせん','VS Computer'),'cpu()')}${B(L('設定','せってい','Settings'),'settings()')}<p>${L('Sキーで操作説明','Sキーでそうさせつめい','S: controls')}</p>`)}
-function onl(){leaveOnl();S.scene='onl';show(`<h2>${L('オンラインで対戦','オンラインでたいせん','Online Battle')}</h2>${B(L('オンライン対戦','オンラインたいせん','Online Match'),'selOnline=true;stageSelect()')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
-function cpu(){selOnline=false;S.scene='cpu';show(`<h2>${L('コンピューターの強さ','コンピューターのつよさ','Computer Level')}</h2>${LV.map((l,i)=>(i>3&&!S.unl)?'':B(l[S.lang],`S.lv=${i};stageSelect()`)).join('')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
+function onl(){leaveOnl();S.scene='onl';show(`<h2>${L('オンラインで対戦','オンラインでたいせん','Online Battle')}</h2>${B(L('オンライン対戦','オンラインたいせん','Online Match'),'selOnline=true;seriesSelect()')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
+function cpu(){selOnline=false;S.scene='cpu';show(`<h2>${L('コンピューターの強さ','コンピューターのつよさ','Computer Level')}</h2>${LV.map((l,i)=>(i>3&&!S.unl)?'':B(l[S.lang],`S.lv=${i};seriesSelect()`)).join('')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
 function settings(){S.scene='set';show(`<h2>${L('設定','せってい','Settings')}</h2>${B(L('言語','げんご','Language'),'langScr(1)')}${B(L('機種','きしゅ','Device'),'devScr(1)')}${B(L('ゲーム速度','ゲームそくど','Game Speed'),'spdScr()')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
 function spdScr(){S.scene='spd';const A=[[.7,'ゆっくり','ゆっくり','Slow'],[1,'ふつう','ふつう','Normal'],[1.3,'はやい','はやい','Fast'],[1.6,'とてもはやい','とてもはやい','Very Fast']];show(`<h2>${L('ゲーム速度','ゲームそくど','Game Speed')}</h2>${A.map(a=>B(a[1+S.lang]+(S.spd===a[0]?L('（いま）','（いま）',' (current)'):''),`S.spd=${a[0]};sv();spdScr()`)).join('')}${B(L('もどる','もどる','Back'),'settings()','s')}`)}
 
@@ -132,6 +132,7 @@ const STAGES=[
 {id:'ice',n:'氷原',d:'森と同じ足場・すごく滑る'},
 {id:'seesaw',n:'シーソー',d:'重さで地面が傾く'}
 ];
+function seriesSelect(){S.scene='series';show(`<h2>何戦勝負？</h2><p>先に過半数勝利した方が勝ち</p><div class="row">${[1,3,5,7].map(n=>B(`${n}戦${S.bestOf===n?' ✓':''}`,`S.bestOf=${n};sv();seriesSelect()`,'s')).join('')}</div>${B('決定','stageSelect()')}${B(L('もどる','もどる','Back'),selOnline?'onl()':'cpu()','s')}`)}
 function stageSelect(){S.scene='stage';show(`<h2>ステージを選ぼう</h2><div class="row pick-list">${STAGES.map(a=>`<div class="card" onclick="S.stage='${a.id}';sv();sel()"><h2>${a.n}</h2><p>${a.d}</p></div>`).join('')}</div>${B(L('もどる','もどる','Back'),selOnline?'onl()':'cpu()','s')}`)}
 
 function sel(){S.scene='sel';const back=selOnline?'onl()':'cpu()';show(`<h2>${L('キャラを選ぼう','キャラをえらぼう','Choose Your Fighter')}</h2><div class="row pick-list">${CH.map((c,i)=>!OK(i)?'':`<div class="card" onclick="${selOnline?`findMatch(${i})`:`battle(${i})`}"><canvas class="pv" data-i="${i}" width="90" height="90" style="width:80px;height:80px;background:none"></canvas><h2 style="font-size:15px">${c.n[S.lang]}</h2><p>${c.d[S.lang]}</p><p>${c.c[S.lang]}</p></div>`).join('')}</div>${B(L('もどる','もどる','Back'),back,'s')}`);pv()}
@@ -141,12 +142,12 @@ let PL=[200,600],PY=330,platforms=[],trainShift=0,seesawAngle=0;let F=[],P=[],H=
 const R={maru:24,wanko:24,torune:24,kinoko:26,star:24,ball:24,witch:24,sword:24,paku:24,boxer:24,robo:24,superman:24,master:24,rabbit:24,speedy:24,zushi:28,hammer:24},SP={maru:3.2,wanko:3.4,torune:3,kinoko:2.2,star:3,ball:3.6,witch:3.2,sword:3.4,paku:3,boxer:3.4,robo:3,superman:3.4,master:3,rabbit:3.4,speedy:6.2,zushi:1.7,hammer:2.8};
 function mk(i,x,face){return{id:CH[i].id,i,x,y:PY-40,vx:0,vy:0,face,on:0,jc:2,dmg:0,stun:0,cd:0,inv:0,atk:0,hit:0,bar:0,bt:0,slam:0,t:0,pi:{},ai:{tmr:0,inp:{}},r:R[CH[i].id]}}
 function setupStage(){PL=[200,600];PY=330;trainShift=0;platforms=[];if(S.stage==='forest'||S.stage==='ice'||S.stage==='cave'){platforms.push({x:250,y:260,w:105},{x:445,y:225,w:105},{x:350,y:175,w:100});if(S.stage==='cave')platforms.push({x:145,y:205,w:90},{x:565,y:190,w:90})}if(S.stage==='train'){PL=[120,680];PY=330}}
-function battle(i){onlMode=0;S.p1=i;setupStage();S.scene='bat';hide();$('#tc').style.display=S.dev==='pc'?'none':'flex';F=[mk(i,300,1),mk([0,1,2,3,6,7,8,9,10,11,12,13,14,15,16][Math.random()*15|0],500,-1)];cnt=150;res=0;fx=[];P=[];H=[];WV=[];paused=false}
-function startOnlineBattle(i1,i2,stage='grass'){S.stage=stage;setupStage();S.scene='bat';hide();$('#tc').style.display=S.dev==='pc'?'none':'flex';F=[mk(i1,300,1),mk(i2,500,-1)];cnt=150;res=0;fx=[];P=[];H=[];WV=[];paused=false;syncTick=0}
+function battle(i){onlMode=0;S.p1=i;seriesWins=[0,0];seriesRound=1;seriesTarget=Math.ceil((S.bestOf||3)/2);seriesDone=false;seriesPlayers=[i,0];setupStage();S.scene='bat';hide();$('#tc').style.display=S.dev==='pc'?'none':'flex';F=[mk(i,300,1),mk([0,1,2,3,6,7,8,9,10,11,12,13,14,15,16][Math.random()*15|0],500,-1)];seriesPlayers[1]=F[1].i;cnt=150;res=0;fx=[];P=[];H=[];WV=[];paused=false}
+function startOnlineBattle(i1,i2,stage='grass',initial=false){if(!initial){seriesRound++;}S.stage=stage;setupStage();S.scene='bat';hide();$('#tc').style.display=S.dev==='pc'?'none':'flex';F=[mk(i1,300,1),mk(i2,500,-1)];cnt=150;res=0;fx=[];P=[];H=[];WV=[];paused=false;syncTick=0}
 function serF(f){return{i:f.i,id:f.id,x:f.x,y:f.y,vx:f.vx,vy:f.vy,face:f.face,dmg:f.dmg,stun:f.stun,atk:f.atk,bar:f.bar,inh:f.inh||0,slam:f.slam,t:f.t,rot:f.rot||0,mo:f.mo?1:0,held:f.held?1:0}}
-function packState(){return{cnt,res,shake,stage:S.stage,trainShift,seesawAngle,PL:PL.slice(),F:[serF(F[0]),serF(F[1])],P:P.map(b=>({x:b.x,y:b.y,vx:b.vx,l:b.l,bm:b.bm?1:0,big:b.big?1:0})),H:H.map(h=>({x:h.x,y:h.y,l:h.l})),WV:WV.map(w=>({x:w.x,y:w.y,vx:w.vx,l:w.l})),fx:fx.slice()}}
+function packState(){return{cnt,res,shake,stage:S.stage,seriesWins,seriesRound,bestOf:S.bestOf,seriesDone,trainShift,seesawAngle,PL:PL.slice(),F:[serF(F[0]),serF(F[1])],P:P.map(b=>({x:b.x,y:b.y,vx:b.vx,l:b.l,bm:b.bm?1:0,big:b.big?1:0})),H:H.map(h=>({x:h.x,y:h.y,l:h.l})),WV:WV.map(w=>({x:w.x,y:w.y,vx:w.vx,l:w.l})),fx:fx.slice()}}
 function applyState(st){
-  cnt=st.cnt;res=st.res;shake=Math.max(shake,st.shake||0);if(st.stage)S.stage=st.stage;trainShift=st.trainShift||0;seesawAngle=st.seesawAngle||0;if(st.PL)PL=st.PL;
+  if(st.seriesWins)seriesWins=st.seriesWins;if(st.bestOf)S.bestOf=st.bestOf;if(st.seriesRound&&st.seriesRound>seriesRound){seriesRound=st.seriesRound;startOnlineBattle(seriesPlayers[0],seriesPlayers[1],st.stage||S.stage,true);lastRes=0;}seriesDone=!!st.seriesDone;if(seriesDone&&onlMode&&onlRole===1&&S.scene==='res'){const win=seriesWins[1]>seriesWins[0];show(`<h1>${win?'勝利！':'敗北…'}</h1><p>${seriesWins[0]} - ${seriesWins[1]}（${S.bestOf}戦）</p>${B('モード画面','menu()','s')}`)}cnt=st.cnt;res=st.res;shake=Math.max(shake,st.shake||0);if(st.stage)S.stage=st.stage;trainShift=st.trainShift||0;seesawAngle=st.seesawAngle||0;if(st.PL)PL=st.PL;
   if(F.length<2)return;
   for(let idx=0;idx<2;idx++){
     const s=st.F[idx];
@@ -208,16 +209,36 @@ const p=F[0],e=F[1];if(!res){if(S.stage==='train'){trainShift=(trainShift+2.2)%8
 if(out(p)||out(e)){res=out(p)&&out(e)?3:out(p)?2:1;setTimeout(done,1500)}}
 if(near(p,e,.9)&&!res&&!p.held&&!e.held){const d=p.x<e.x?1:-1,m=1.2;p.vx-=d*m;e.vx+=d*m}
 if(onlMode&&onlRole===0&&socket&&(++syncTick%2===0||res))socket.emit('state',packState())}
+function resetCpuRound(){seriesRound++;setupStage();F=[mk(seriesPlayers[0],300,1),mk(seriesPlayers[1],500,-1)];cnt=150;res=0;fx=[];P=[];H=[];WV=[];lastRes=0;S.scene='bat';hide();$('#tc').style.display=S.dev==='pc'?'none':'flex'}
 function done(){
   S.scene='res';$('#tc').style.display='none';
   if(onlMode){
-    const win=(res===1&&onlRole===0)||(res===2&&onlRole===1);
-    const draw=res===3;
-    leaveOnl();
-    show(`<h1>${draw?L('引き分け','ひきわけ','DRAW'):win?L('勝利！','しょうり！','YOU WIN!'):L('敗北…','はいぼく…','YOU LOSE...')}</h1>${B(L('もう一回オンライン','もういっかいオンライン','Find Match Again'),'findMatch(S.p1)')}${B(L('キャラ選択','キャラせんたく','Fighters'),'selOnline=true;sel()')}${B(L('モード画面','モードがめん','Menu'),'menu()','s')}`);
+    if(onlRole===0&&!seriesDone){
+      if(res===1)seriesWins[0]++;else if(res===2)seriesWins[1]++;
+      seriesDone=seriesWins.some(v=>v>=seriesTarget);
+      if(seriesDone){
+        if(socket)socket.emit('state',packState());
+        const win=seriesWins[0]>seriesWins[1];
+        show(`<h1>${win?'勝利！':'敗北…'}</h1><p>${seriesWins[0]} - ${seriesWins[1]}（${S.bestOf}戦）</p>${B('もう一度対戦','findMatch(S.p1)')}${B('キャラ選択','selOnline=true;sel()')}${B('モード画面','menu()','s')}`);
+        return;
+      }
+      if(socket)socket.emit('state',packState());
+      show(`<h2>第${seriesRound}戦終了！</h2><p>${seriesWins[0]} - ${seriesWins[1]}　次の試合を準備中…</p>`);
+      setTimeout(()=>{if(!onlMode)return;seriesRound++;startOnlineBattle(seriesPlayers[0],seriesPlayers[1],S.stage,true);lastRes=0;if(socket)socket.emit('state',packState())},1800);
+    }else{
+      const complete=seriesDone||seriesWins.some(v=>v>=seriesTarget);
+      if(complete){const win=seriesWins[1]>seriesWins[0];show(`<h1>${win?'勝利！':'敗北…'}</h1><p>${seriesWins[0]} - ${seriesWins[1]}（${S.bestOf}戦）</p>${B('モード画面','menu()','s')}`)}
+      else show(`<h2>第${seriesRound}戦終了！</h2><p>${seriesWins[0]} - ${seriesWins[1]}　次の試合を待っています…</p>`);
+    }
     return;
   }
-  let nu=0,nb=0;if(res===1&&S.lv===3&&!S.unl){S.unl=1;sv();nu=1}if(res===1&&S.lv===6&&S.spd>=1.3&&!S.ball){S.ball=1;sv();nb=1}show(`<h1>${res===1?L('勝利！','しょうり！','YOU WIN!'):res===2?L('敗北…','はいぼく…','YOU LOSE...'):L('引き分け','ひきわけ','DRAW')}</h1>${nu?`<h2 style="color:#e0a000">${L('新キャラ「スター」が参戦！','新キャラ「スター」がさんせん！','New fighter "Star" joins!')}</h2><canvas class="pv" data-i="4" width="90" height="90" style="width:70px;height:70px;background:none"></canvas>`:''}${nb?`<h2 style="color:#e0a000">${L('新キャラ「ボールくん」が参戦！','新キャラ「ボールくん」がさんせん！','New fighter "Ball-kun" joins!')}</h2><canvas class="pv" data-i="5" width="90" height="90" style="width:70px;height:70px;background:none"></canvas>`:''}${res===1&&S.lv===3&&!S.ball?`<div class="cool">${L('究極をゲーム速度高速にてクリアするべし！','きゅうきょくをゲームそくどこうそくにてクリアするべし！','Beat Extreme at high game speed!')}</div>`:''}${B(L('もう一回','もういっかい','Rematch'),'battle(S.p1)')}${B(L('キャラ選択','キャラせんたく','Fighters'),'sel()')}${B(L('モード画面','モードがめん','Menu'),'menu()','s')}`);pv()}
+  if(res===1)seriesWins[0]++;else if(res===2)seriesWins[1]++;
+  if(seriesWins[0]<seriesTarget&&seriesWins[1]<seriesTarget){
+    show(`<h2>${res===1?'この試合は勝利！':res===2?'この試合は敗北…':'引き分け'}</h2><p>${seriesWins[0]} - ${seriesWins[1]}（${S.bestOf}戦）</p><p>次の試合を開始します…</p>`);
+    setTimeout(resetCpuRound,1600);return;
+  }
+  show(`<h1>${seriesWins[0]>seriesWins[1]?'勝利！':'敗北…'}</h1><p>${seriesWins[0]} - ${seriesWins[1]}（${S.bestOf}戦）</p>${B('もう一度','battle(S.p1)')}${B('キャラ選択','sel()')}${B('モード画面','menu()','s')}`);
+}
 /* ---- draw ---- */
 function ell(x,y,rx,ry,c,rot=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,Math.abs(rx),ry,rot,0,7);g.fill()}
 function eyes(x,ex,ey,s=1,gap=8){for(const sx of[-gap,gap]){const X=ex+sx;ell(X,ey,5*s,7*s,'#fff');ell(X+2,ey+1,3.4*s,5*s,'#2a2a3a');ell(X+3,ey-1,1.3*s,1.3*s,'#fff')}}
@@ -273,7 +294,13 @@ if(e.target.tagName==='INPUT'){if(e.key==='Enter')setName();return}
 if(m){K[m]=1;e.preventDefault();if(m==='j'&&S.scene==='title')start()}
 if(e.code==='KeyS'&&S.scene!=='name')toggleHelp()});
 addEventListener('keyup',e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'j',KeyZ:'z'}[e.code];if(m)K[m]=0});
-document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{K[k]=0})});
+document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1;b.setPointerCapture?.(e.pointerId)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{K[k]=0})});
+const joy=$('#joy'),knob=$('#joy-knob');let joyPid=null;
+function moveJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.29,len=Math.hypot(dx,dy),scale=len>max?max/len:1,x=dx*scale,y=dy*scale;knob.style.transform=`translate(${x}px,${y}px)`;K.l=dx< -max*.25?1:0;K.r=dx>max*.25?1:0;K.u=dy< -max*.25?1:0;K.d=dy>max*.25?1:0}
+function endJoy(){joyPid=null;K.l=K.r=K.u=K.d=0;knob.style.transform='translate(0,0)'}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPid=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPid)moveJoy(e)});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,endJoy);
 let last=0,acc=0;function loop(t){requestAnimationFrame(loop);acc+=Math.min(50,t-last);last=t;
 const dt=16.67/(onlMode?1:(S.spd||1));while(acc>=dt){acc-=dt;if(S.scene==='bat'||S.scene==='res'){if(!paused)step()}}
 if(S.scene==='bat'||S.scene==='res')render();else{g.fillStyle='#9fd8f5';g.fillRect(0,0,800,450)}}

@@ -33,13 +33,15 @@ function leaveAll(socket) {
 
 io.on('connection', (socket) => {
   // マッチング開始
-  socket.on('findMatch', ({ name, charIdx }) => {
+  socket.on('findMatch', ({ name, charIdx, stage, bestOf }) => {
     leaveAll(socket);
 
     const player = {
       id: socket.id,
       name: String(name || 'Player').slice(0, 8),
-      charIdx: Number.isInteger(charIdx) ? charIdx : 0
+      charIdx: Number.isInteger(charIdx) ? charIdx : 0,
+      stage: ['grass','forest','cave','train','ice','seesaw'].includes(stage) ? stage : 'grass',
+      bestOf: [1,3,5,7].includes(Number(bestOf)) ? Number(bestOf) : 3
     };
 
     if (waiting && waiting.id !== socket.id) {
@@ -65,15 +67,15 @@ io.on('connection', (socket) => {
       io.to(p1.id).emit('matchFound', {
         roomId,
         role: 0, // ホスト
-        p1: { name: p1.name, charIdx: p1.charIdx },
-        p2: { name: p2.name, charIdx: p2.charIdx }
+        p1: { name: p1.name, charIdx: p1.charIdx, stage: p1.stage, bestOf: p1.bestOf },
+        p2: { name: p2.name, charIdx: p2.charIdx, stage: p2.stage, bestOf: p2.bestOf }
       });
 
       io.to(p2.id).emit('matchFound', {
         roomId,
         role: 1, // ゲスト
-        p1: { name: p1.name, charIdx: p1.charIdx },
-        p2: { name: p2.name, charIdx: p2.charIdx }
+        p1: { name: p1.name, charIdx: p1.charIdx, stage: p1.stage, bestOf: p1.bestOf },
+        p2: { name: p2.name, charIdx: p2.charIdx, stage: p2.stage, bestOf: p2.bestOf }
       });
     } else {
       waiting = player;
