@@ -6,25 +6,26 @@
 :root{--bg:#e8f4fb;--fg:#1d3b55;--card:#fff;--ac:#4aa8e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10202e;--fg:#e6f2fb;--card:#1b3347;--ac:#4aa8e0}}
 :root[data-theme=dark]{--bg:#10202e;--fg:#e6f2fb;--card:#1b3347;--ac:#4aa8e0}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#w{position:relative;width:100%;max-width:900px}
-canvas{width:100%;display:block;background:#9fd8f5;border-radius:12px}
-#ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:auto;background:rgba(232,244,251,.93);border-radius:12px;padding:8px;text-align:center}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--fg);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;justify-content:center;align-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+#w{position:relative;width:min(100vw,calc((100svh - 84px)*16 / 9));max-width:900px;max-height:100svh;flex:none}
+canvas{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#9fd8f5;border-radius:12px}
+#ui{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vh,8px);overflow-y:auto;overscroll-behavior:contain;background:rgba(232,244,251,.93);border-radius:12px;padding:clamp(4px,1.2vh,8px);text-align:center}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #ui{background:rgba(16,32,46,.94)}}
 :root[data-theme=dark] #ui{background:rgba(16,32,46,.94)}
 h1{margin:0;font-size:clamp(28px,7vw,56px);color:var(--ac)}h2{margin:0;font-size:clamp(18px,4vw,28px)}
 p{margin:2px 0;font-size:clamp(12px,2.6vw,17px)}
 .b{background:var(--ac);color:#fff;border:0;border-radius:14px;padding:10px 22px;font-size:clamp(14px,3vw,20px);font-weight:700;cursor:pointer;min-width:min(260px,70%)}
 .b.l{background:#8a9aa6;cursor:not-allowed}.b.s{min-width:0;background:#6bbf8a}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pick-list{width:100%;max-height:min(58%,330px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;padding:3px;box-sizing:border-box}.pick-list .card{flex:0 0 clamp(112px,21%,170px);width:auto;min-width:0;padding:6px}.pick-list .card canvas{width:clamp(48px,10vw,72px)!important;height:auto!important}.pick-list .card p{font-size:clamp(9px,1.6vw,12px)}
 .card{background:var(--card);border-radius:14px;padding:8px;width:clamp(120px,21%,190px);cursor:pointer;border:3px solid transparent}
 .card:hover{border-color:var(--ac)}.card p{font-size:clamp(10px,2vw,13px)}
 input{font-size:20px;padding:8px;border-radius:10px;border:2px solid var(--ac);text-align:center;width:200px;background:var(--card);color:var(--fg)}
 #tc{display:none;justify-content:space-between;padding:6px 4px;gap:6px}
 #tc .g{display:flex;gap:6px}#tc button{width:clamp(44px,12vw,64px);height:clamp(44px,12vw,64px);border-radius:50%;border:0;background:var(--ac);color:#fff;font-weight:700;touch-action:none}
-.cool{font-family:'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(18px,4.6vw,34px);letter-spacing:.04em;background:linear-gradient(90deg,#ff5e62,#ffd93b,#4aa8e0,#ff5e62);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));padding:4px 8px}@keyframes sh{to{background-position:300% 0}}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap" rel="stylesheet"></head><body>
+.cool{font-family:'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(18px,4.6vw,34px);letter-spacing:.04em;background:linear-gradient(90deg,#ff5e62,#ffd93b,#4aa8e0,#ff5e62);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));padding:4px 8px}@keyframes sh{to{background-position:300% 0}}@media(max-height:500px){#w{width:min(100vw,calc((100svh - 66px)*16 / 9))}#tc{padding:3px 4px}#tc button{width:clamp(36px,9vh,48px);height:clamp(36px,9vh,48px)}.pick-list{max-height:52%}h1{font-size:clamp(22px,5vh,34px)}}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap" rel="stylesheet"></head><body>
 <div id="w"><canvas id="cv" width="800" height="450"></canvas><div id="ui"></div>
-<div id="tc"><div class="g"><button data-k="l"><svg width="24" height="24"><path d="M18 3L6 12l12 9z" fill="#fff"/></svg></button><button data-k="r"><svg width="24" height="24"><path d="M6 3l12 9L6 21z" fill="#fff"/></svg></button><button data-k="u"><svg width="24" height="24"><path d="M3 18l9-12 9 12z" fill="#fff"/></svg></button><button data-k="d"><svg width="24" height="24"><path d="M3 6l9 12 9-12z" fill="#fff"/></svg></button></div><div class="g"><button data-k="s">S</button><button data-k="z">Z</button><button data-k="j">JUMP</button></div></div></div>
+<div id="tc"><div class="g"><button data-k="l"><svg width="24" height="24"><path d="M18 3L6 12l12 9z" fill="#fff"/></svg></button><button data-k="r"><svg width="24" height="24"><path d="M6 3l12 9L6 21z" fill="#fff"/></svg></button><button data-k="u"><svg width="24" height="24"><path d="M3 18l9-12 9 12z" fill="#fff"/></svg></button><button data-k="d"><svg width="24" height="24"><path d="M3 6l9 12 9-12z" fill="#fff"/></svg></button></div><div class="g"><button data-k="z">Z</button><button data-k="j">JUMP</button></div></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $=s=>document.querySelector(s),cv=$('#cv'),ui=$('#ui');let g=cv.getContext('2d');
@@ -122,7 +123,7 @@ function onl(){leaveOnl();S.scene='onl';show(`<h2>${L('オンラインで対戦'
 function cpu(){selOnline=false;S.scene='cpu';show(`<h2>${L('コンピューターの強さ','コンピューターのつよさ','Computer Level')}</h2>${LV.map((l,i)=>(i>3&&!S.unl)?'':B(l[S.lang],`S.lv=${i};sel()`)).join('')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
 function settings(){S.scene='set';show(`<h2>${L('設定','せってい','Settings')}</h2>${B(L('言語','げんご','Language'),'langScr(1)')}${B(L('機種','きしゅ','Device'),'devScr(1)')}${B(L('ゲーム速度','ゲームそくど','Game Speed'),'spdScr()')}${B(L('もどる','もどる','Back'),'menu()','s')}`)}
 function spdScr(){S.scene='spd';const A=[[.7,'ゆっくり','ゆっくり','Slow'],[1,'ふつう','ふつう','Normal'],[1.3,'はやい','はやい','Fast'],[1.6,'とてもはやい','とてもはやい','Very Fast']];show(`<h2>${L('ゲーム速度','ゲームそくど','Game Speed')}</h2>${A.map(a=>B(a[1+S.lang]+(S.spd===a[0]?L('（いま）','（いま）',' (current)'):''),`S.spd=${a[0]};sv();spdScr()`)).join('')}${B(L('もどる','もどる','Back'),'settings()','s')}`)}
-function sel(){S.scene='sel';const back=selOnline?'onl()':'cpu()';show(`<h2>${L('キャラを選ぼう','キャラをえらぼう','Choose Your Fighter')}</h2><div class="row">${CH.map((c,i)=>!OK(i)?'':`<div class="card" onclick="${selOnline?`findMatch(${i})`:`battle(${i})`}"><canvas class="pv" data-i="${i}" width="90" height="90" style="width:80px;height:80px;background:none"></canvas><h2 style="font-size:15px">${c.n[S.lang]}</h2><p>${c.d[S.lang]}</p><p>${c.c[S.lang]}</p></div>`).join('')}</div>${B(L('もどる','もどる','Back'),back,'s')}`);pv()}
+function sel(){S.scene='sel';const back=selOnline?'onl()':'cpu()';show(`<h2>${L('キャラを選ぼう','キャラをえらぼう','Choose Your Fighter')}</h2><div class="row pick-list">${CH.map((c,i)=>!OK(i)?'':`<div class="card" onclick="${selOnline?`findMatch(${i})`:`battle(${i})`}"><canvas class="pv" data-i="${i}" width="90" height="90" style="width:80px;height:80px;background:none"></canvas><h2 style="font-size:15px">${c.n[S.lang]}</h2><p>${c.d[S.lang]}</p><p>${c.c[S.lang]}</p></div>`).join('')}</div>${B(L('もどる','もどる','Back'),back,'s')}`);pv()}
 function pv(){document.querySelectorAll('.pv').forEach(c=>{const x=c.getContext('2d');x.clearRect(0,0,90,90);x.save();x.translate(45,48);draw(x,CH[c.dataset.i].id,1,0);x.restore()})}
 /* ---- game ---- */
 const PL=[200,600],PY=330;let F=[],P=[],H=[],WV=[],cnt=0,res=0,shake=0,paused=false,help=false,fx=[];
@@ -253,14 +254,14 @@ g.textAlign='center';if(cnt>0){g.fillStyle='#fff';g.strokeStyle='#1d3b55';g.line
 else if(cnt===0&&F[0].t<40){g.fillStyle='#fff';g.strokeStyle='#e0584a';g.lineWidth=6;g.font='bold 70px sans-serif';g.strokeText('GO!',400,230);g.fillText('GO!',400,230)}}
 /* ---- help ---- */
 function toggleHelp(){if(help){help=false;hide();if(S.scene==='bat'){if(!onlMode)paused=false;return}return openScene()}
-help=true;if(!onlMode)paused=true;show(`<h2>${L('操作説明','そうさせつめい','Controls')}</h2><p>${L('左右キー：移動　スペース：ジャンプ（空中で2回目OK）','ひだりみぎキー：いどう　スペース：ジャンプ（くうちゅうで2かいめOK）','Left/Right: move  Space: jump (double jump OK)')}</p>${AV().map(c=>`<div class="card" style="width:90%;display:flex;align-items:center;gap:8px;text-align:left;cursor:default"><canvas class="pv" data-i="${CH.indexOf(c)}" width="90" height="90" style="width:56px;height:56px;background:none"></canvas><div><b>${c.n[S.lang]}</b><p>${c.c[S.lang]}</p></div></div>`).join('')}${B(L('とじる（S）','とじる（S）','Close (S)'),'toggleHelp()','s')}`);pv()}
+help=true;if(!onlMode)paused=true;show(`<h2>${L('操作説明','そうさせつめい','Controls')}</h2><p>${L('左右キー：移動　スペース：ジャンプ（空中で2回目OK）','ひだりみぎキー：いどう　スペース：ジャンプ（くうちゅうで2かいめOK）','Left/Right: move  Space: jump (double jump OK)')}</p>${AV().map(c=>`<div class="card" style="width:90%;display:flex;align-items:center;gap:8px;text-align:left;cursor:default"><canvas class="pv" data-i="${CH.indexOf(c)}" width="90" height="90" style="width:56px;height:56px;background:none"></canvas><div><b>${c.n[S.lang]}</b><p>${c.c[S.lang]}</p></div></div>`).join('')}${B(L('とじる','とじる','Close'),'toggleHelp()','s')}`);pv()}
 function openScene(){({title,name:nameScr,lang:langScr,dev:devScr,tut,menu,onl,cpu,set:settings,spd:spdScr,sel,res:done}[S.scene]||menu)()}
 addEventListener('keydown',e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'j',KeyZ:'z'}[e.code];
 if(e.target.tagName==='INPUT'){if(e.key==='Enter')setName();return}
 if(m){K[m]=1;e.preventDefault();if(m==='j'&&S.scene==='title')start()}
 if(e.code==='KeyS'&&S.scene!=='name')toggleHelp()});
 addEventListener('keyup',e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'j',KeyZ:'z'}[e.code];if(m)K[m]=0});
-document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();k==='s'?toggleHelp():K[k]=1});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(k!=='s')K[k]=0})});
+document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{K[k]=0})});
 let last=0,acc=0;function loop(t){requestAnimationFrame(loop);acc+=Math.min(50,t-last);last=t;
 const dt=16.67/(onlMode?1:(S.spd||1));while(acc>=dt){acc-=dt;if(S.scene==='bat'||S.scene==='res'){if(!paused)step()}}
 if(S.scene==='bat'||S.scene==='res')render();else{g.fillStyle='#9fd8f5';g.fillRect(0,0,800,450)}}
