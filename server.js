@@ -40,7 +40,7 @@ io.on('connection', (socket) => {
       id: socket.id,
       name: String(name || 'Player').slice(0, 8),
       charIdx: Number.isInteger(charIdx) ? charIdx : 0,
-      stage: ['grass','forest','cave','train','ice','seesaw'].includes(stage) ? stage : 'grass',
+      stage: ['grass','forest','cave','train','ice','seesaw','shinkansen','elevator','escalator'].includes(stage) ? stage : 'grass',
       bestOf: [1,3,5,7].includes(Number(bestOf)) ? Number(bestOf) : 3
     };
 
